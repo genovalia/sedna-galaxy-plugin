@@ -3,9 +3,9 @@ owner: svissault
 description: Loads the sample sheet (TSV) and every VCF of a Sedna dataset into a Galaxy history.
 homepage_url: https://sedna.apps.genovalia.ulaval.ca/en
 long_description: >
-  Calls the Sedna API (data-explorer) to fetch the sample sheet and every available VCF of a dataset,
-  using the user's Keycloak token; dataset access rights are those of their account. Without a token,
-  only public datasets from the catalogue are listed.
+  Calls the Sedna API (data-explorer) to fetch the sample sheet and every available VCF of a dataset (whole,
+  all its samples). The VCF of a public dataset is open to anyone; the VCF of a private dataset needs the
+  Keycloak token of a Sedna administrator. Without a token, only public datasets from the catalogue are listed.
 categories:
   - Data Source
   - Sequence Analysis

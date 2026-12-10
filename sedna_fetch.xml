@@ -1,4 +1,4 @@
-<tool id="sedna_fetch" name="Get VCFs from Sedna, a solution by Genovalia" version="0.3.1" profile="23.0">
+<tool id="sedna_fetch" name="Get VCFs from Sedna, a solution by Genovalia" version="0.4.0" profile="23.0">
     <description>sample sheet (TSV) and VCFs of a Sedna dataset</description>
     <requirements>
         <requirement type="package" version="2.32">requests</requirement>
@@ -24,5 +24,5 @@
             <discover_datasets pattern="(?P&lt;designation&gt;.+)\.vcf" format="vcf" directory="vcfs"/>
         </collection>
     </outputs>
-    <help>Without a token: public datasets only (samples and every available VCF). With a Keycloak token: access rights are those of your account. Every VCF of the dataset is downloaded, as a collection (one file per VCF, named after the assembly/name reported by Sedna).</help>
+    <help>Without a token: public datasets only (samples and every available VCF). With a Keycloak token: the datasets of your account. Every VCF of the dataset is downloaded whole (all its samples), as a collection (one file per VCF, named after the assembly/name reported by Sedna). The VCF of a private dataset can only be downloaded by a Sedna administrator.</help>
 </tool>
