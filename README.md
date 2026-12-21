@@ -8,7 +8,7 @@ Pour parcourir visuellement les jeux de données disponibles avant de les charge
 
 - Une instance Galaxy avec le profil 23.0 ou plus récent, et le paquet Python `requests` (2.32) disponible.
 - Une connexion réseau de Galaxy vers `catalog-backend.apps.genovalia.ulaval.ca` et `metadata.genovalia.ulaval.ca` (routes publiques, aucun VPN requis).
-- Un jeton Keycloak, seulement pour les jeux de données non publics.
+- Un jeton Keycloak, seulement pour lister vos jeux de données non publics (leur VCF ne se télécharge qu'avec le jeton d'un administrateur de Sedna).
 
 ## Installation
 
@@ -38,7 +38,7 @@ Sorties : un fichier d'échantillons (`tabular`) et une collection de fichiers V
 ## Limites
 
 - Le jeton est visible dans les paramètres du job.
-- La tâche de génération de chaque VCF attend au plus 1 h.
+- Chaque VCF est téléchargé en entier (tous ses échantillons) : il n'y a plus d'export filtré par droits d'échantillon. Le VCF d'un jeu de données privé n'est téléchargeable que par un administrateur de Sedna (403 sinon).
 - Les deux sorties viennent d'un seul job : un échec sur un VCF marque aussi les échantillons en échec dans l'historique, même si le fichier échantillons a bien été écrit (voir [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) pour diagnostiquer).
 
 ## Tests de contrat

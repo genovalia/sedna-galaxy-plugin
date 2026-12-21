@@ -82,17 +82,6 @@ def test_public_vcf_is_served_as_gzip(genomic_data):
         r.close()
 
 
-def test_generate_vcf_refuses_anonymous_calls(genomic_data):
-    # Only the authentication part is checked: no token, so no task is created.
-    gid = genomic_data[0]["id"]
-    r = requests.post(
-        f"{SEDNA}/datasets/{DATASET}/genomic-data/{gid}/generate-vcf",
-        json={"dataset_sample_ids": [], "dataset_all_samples": True},
-        timeout=TIMEOUT,
-    )
-    assert r.status_code == 401, f"generate-vcf without token -> {r.status_code}"
-
-
 # --- metadata-api: titles and descriptions shown in the dropdown ------------------------
 
 def _all_metadata_datasets():

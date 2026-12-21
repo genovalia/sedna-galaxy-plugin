@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Galaxy tool: fetch a Sedna dataset (samples TSV + all its VCFs) into a Galaxy history."""
+"""Galaxy tool: fetch a Sedna dataset (samples TSV + all its VCFs, whole) into a Galaxy history."""
 import argparse
 import csv
 import gzip
@@ -8,7 +8,6 @@ import re
 import shutil
 import sys
 import tempfile
-import time
 
 import requests
 
@@ -59,7 +58,6 @@ def main():
     p.add_argument("--dataset-id", required=True)
     p.add_argument("--samples-out", required=True)
     p.add_argument("--vcf-dir", required=True)  # directory; one file per VCF, discovered by the tool's <collection>
-    p.add_argument("--max-wait", type=int, default=3600)  # seconds, per VCF
     a = p.parse_args()
 
     base = SEDNA_URL.rstrip("/") + "/v1"
@@ -90,31 +88,16 @@ def main():
     os.makedirs(a.vcf_dir, exist_ok=True)
     for g in gds:
         out_path = os.path.join(a.vcf_dir, vcf_filename(g))
-
-        if not a.token:  # public dataset: the cached full VCF, no task
-            with get(f"/datasets/{a.dataset_id}/genomic-data/{g['id']}/vcf", stream=True) as d:
-                save_vcf(d, out_path)
-            continue
-
-        # VCF generation is a Celery task: start, poll, download
-        r = s.post(f"{base}/datasets/{a.dataset_id}/genomic-data/{g['id']}/generate-vcf", timeout=TIMEOUT)
-        if r.status_code != 202:
-            sys.exit(f"generate-vcf (genomic-data {g['id']}) -> {r.status_code}: {r.text[:300]}")
-        task_id = r.json()["task_id"]
-
-        deadline = time.time() + a.max_wait
-        while True:
-            st = get(f"/tasks/{task_id}").json()["status"]
-            if st == "SUCCESS":
-                break
-            if st in ("FAILURE", "CANCELED"):
-                sys.exit(f"VCF task {task_id} (genomic-data {g['id']}) ended with {st}")
-            if time.time() > deadline:
-                sys.exit(f"VCF task {task_id} (genomic-data {g['id']}) still {st} after {a.max_wait}s")
-            time.sleep(5)
-
-        with get(f"/tasks/{task_id}/download", stream=True) as d:
-            save_vcf(d, out_path)
+        # the full VCF of the bucket, every sample: a public dataset for anyone, a private one for an administrator
+        r = s.get(f"{base}/datasets/{a.dataset_id}/genomic-data/{g['id']}/vcf", timeout=TIMEOUT, stream=True)
+        with r:
+            if r.status_code == 403:
+                sys.exit(
+                    f"VCF of genomic-data {g['id']}: only an administrator can download the VCF of a private dataset"
+                )
+            if not r.ok:
+                sys.exit(f"GET /datasets/{a.dataset_id}/genomic-data/{g['id']}/vcf -> {r.status_code}: {r.text[:300]}")
+            save_vcf(r, out_path)
 
 
 if __name__ == "__main__":
